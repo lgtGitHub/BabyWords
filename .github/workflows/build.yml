@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0"
+          log-accepted-android-sdk-licenses: false
+
+      - name: Build and verify APK
+        shell: bash
+        env:
+          JDK_HOME: ${{ env.JAVA_HOME }}
+          # This key exists only in the temporary CI runner. Never use it for releases.
+          BABYWORDS_KEYSTORE_PASS: ci-build-only-not-a-release-key
+        run: bash ./build.sh
+
+      - name: Upload CI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BabyWords-ci-apk
+          path: dist/BabyWords-v1.2.apk
+          if-no-files-found: error
+          retention-days: 7
