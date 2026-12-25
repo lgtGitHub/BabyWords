@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">启蒙记录</string>
+
+    <string name="tab_records">记录</string>
+    <string name="tab_stats">统计</string>
+    <string name="lang_en">英文单词</string>
+    <string name="lang_zh">中文词汇</string>
+    <string name="today_label">今天</string>
+
+    <string name="add_word">添加词汇</string>
+    <string name="edit_word">编辑记录</string>
+    <string name="word_hint">输入单词或词汇</string>
+    <string name="mastery_label">掌握程度(可多选)</string>
+    <string name="m_listen">会听</string>
+    <string name="m_say">会说</string>
+    <string name="m_read">会认</string>
+    <string name="date_label">日期</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+
+    <string name="empty_hint">这一天还没有记录\n点右下角 + 添加</string>
+    <string name="empty_stats">暂无记录,先去添加几个词汇吧</string>
+    <string name="delete_confirm_title">删除这条记录?</string>
+    <string name="toast_empty_word">请输入内容</string>
+    <string name="toast_saved">已保存</string>
+    <string name="toast_updated">该词已存在,已更新掌握程度</string>
+    <string name="toast_duplicate">该词已存在</string>
+    <string name="toast_deleted">已删除</string>
+    <string name="toast_mastery_required">请至少选择一项掌握程度</string>
+    <string name="day_count">当日 %1$d 词</string>
+
+    <string name="stats_title">学习统计</string>
+    <string name="stat_total">总词汇量</string>
+    <string name="stat_month">本月新增</string>
+    <string name="stat_en">英文单词</string>
+    <string name="stat_zh">中文词汇</string>
+    <string name="mastery_title">掌握程度分布</string>
+    <string name="date_title">每日新增</string>
+    <string name="days_summary">累计学习 %1$d 天</string>
+    <string name="chart_growth">词汇量增长</string>
+    <string name="chart_empty">暂无数据</string>
+
+    <string name="export_pdf">导出 PDF</string>
+    <string name="pick_pdf_style">选择导出样式</string>
+    <string name="style_report">成长报告</string>
+    <string name="style_report_desc">统计图表 + 按日明细,适合留存打印</string>
+    <string name="style_cards">精美词卡</string>
+    <string name="style_cards_desc">彩色卡片式排版,一目了然</string>
+    <string name="style_table">学习清单</string>
+    <string name="style_table_desc">按月分组的表格清单,简洁紧凑</string>
+    <string name="toast_no_records">还没有记录,先添加几个词汇吧</string>
+    <string name="toast_pdf_saved">PDF 已导出</string>
+    <string name="toast_pdf_failed">导出失败,请重试</string>
+</resources>

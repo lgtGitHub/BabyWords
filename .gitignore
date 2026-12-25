@@ -1,0 +1,19 @@
+# 签名密钥与密码 —— 绝不提交
+release.keystore
+*.keystore
+*.jks
+.signing.env
+
+# 构建中间产物
+build/
+
+# 仅保留成品 APK，排除旧版、调试版与签名块
+dist/*.apk.idsig
+dist/BabyWords-v1.0.apk
+dist/BabyWords-v1.1-diag.apk
+
+# 系统 / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
