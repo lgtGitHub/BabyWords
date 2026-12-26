@@ -2,11 +2,16 @@ package com.babywords.record;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -160,21 +165,49 @@ public class StatsActivity extends Activity implements View.OnClickListener {
             Toast.makeText(this, R.string.toast_no_records, Toast.LENGTH_SHORT).show();
             return;
         }
-        final String[] labels = {
-                getString(R.string.style_report) + "\n" + getString(R.string.style_report_desc),
-                getString(R.string.style_cards) + "\n" + getString(R.string.style_cards_desc),
-                getString(R.string.style_table) + "\n" + getString(R.string.style_table_desc),
+        View view = getLayoutInflater().inflate(R.layout.dialog_export_style, null);
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(view);
+        dialog.setCanceledOnTouchOutside(true);
+        Window win = dialog.getWindow();
+        if (win != null) {
+            win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            win.setDimAmount(0.45f);
+            WindowManager.LayoutParams lp = win.getAttributes();
+            lp.width = Math.min((int) (getResources().getDisplayMetrics().widthPixels * 0.92f), dp(380));
+            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            win.setAttributes(lp);
+        }
+
+        View.OnClickListener pick = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int style = -1;
+                if (v.getId() == R.id.llStyleReport) {
+                    style = PdfExporter.STYLE_REPORT;
+                } else if (v.getId() == R.id.llStyleCards) {
+                    style = PdfExporter.STYLE_CARDS;
+                } else if (v.getId() == R.id.llStyleTable) {
+                    style = PdfExporter.STYLE_TABLE;
+                }
+                dialog.dismiss();
+                if (style >= 0) {
+                    export(style);
+                }
+            }
         };
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.pick_pdf_style)
-                .setItems(labels, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface di, int which) {
-                        export(which);
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        view.findViewById(R.id.llStyleReport).setOnClickListener(pick);
+        view.findViewById(R.id.llStyleCards).setOnClickListener(pick);
+        view.findViewById(R.id.llStyleTable).setOnClickListener(pick);
+        view.findViewById(R.id.btnCancelExportStyle).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        dialog.show();
     }
 
     private void export(int style) {

@@ -183,6 +183,12 @@ public final class PdfExporter {
         return p.measureText(s);
     }
 
+    /** 按字体实际度量把文字垂直居中到 yCenter */
+    private static float baselineForCenter(Paint p, float yCenter) {
+        android.graphics.Paint.FontMetrics fm = p.getFontMetrics();
+        return yCenter - (fm.ascent + fm.descent) / 2f;
+    }
+
     private static void round(Canvas c, float l, float t, float r, float b, float radius, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(color);
@@ -214,27 +220,38 @@ public final class PdfExporter {
         return tw(m, M_TEXT[i]) + 14;
     }
 
-    private static void drawBadge(Book b, float x, float yCenter, float text, int i) {
+    private static float badgeHeight(float text) {
+        return text + 8;
+    }
+
+    private static void drawBadge(Book b, float x, float yCenter, float text, int i, int pillColor) {
         float w = badgeWidth(b, text, i);
-        float h = text + 7;
-        round(b.canvas, x, yCenter - h / 2, x + w, yCenter + h / 2, h / 2, M_TINT[i]);
+        float h = badgeHeight(text);
+        round(b.canvas, x, yCenter - h / 2, x + w, yCenter + h / 2, h / 2, pillColor);
         Paint m = b.p(text, M_FG[i], true);
-        b.canvas.drawText(M_TEXT[i], x + 7, yCenter - (m.ascent() + m.descent()) / 2, m);
+        b.canvas.drawText(M_TEXT[i], x + 7, baselineForCenter(m, yCenter), m);
     }
 
     private static void drawBadges(Book b, float x, float yCenter, float text, List<Integer> parts) {
         for (int i : parts) {
-            drawBadge(b, x, yCenter, text, i);
-            x += badgeWidth(b, text, i) + 4;
+            drawBadge(b, x, yCenter, text, i, M_TINT[i]);
+            x += badgeWidth(b, text, i) + 5;
+        }
+    }
+
+    private static void drawBadgesOnTint(Book b, float x, float yCenter, float text, List<Integer> parts) {
+        for (int i : parts) {
+            drawBadge(b, x, yCenter, text, i, 0xFFFFFFFF);
+            x += badgeWidth(b, text, i) + 5;
         }
     }
 
     private static float badgesWidth(Book b, float text, List<Integer> parts) {
         float w = 0;
         for (int i : parts) {
-            w += badgeWidth(b, text, i) + 4;
+            w += badgeWidth(b, text, i) + 5;
         }
-        return Math.max(0, w - 4);
+        return Math.max(0, w - 5);
     }
 
     private static String shrinkToWidth(String s, Paint p, float maxW, float minSize) {
@@ -402,27 +419,31 @@ public final class PdfExporter {
             List<Record> list = new ArrayList<Record>(e.getValue());
             sortLangFirst(list);
             float x = M, lineH = 0;
-            Paint wp = b.p(9.5f, C_DARK, true);
             for (Record r : list) {
                 List<Integer> ps2 = parts(r.mastery);
                 float bw = badgesWidth(b, 6.5f, ps2);
-                float chip = 11 + tw(wp, r.content) + 8 + bw + 10;
+                Paint wp = new Paint(b.p(9.5f, C_DARK, true));
+                String word = shrinkToWidth(r.content, wp, CW - 11 - 10 - bw - 10, 7.5f);
+                float wordW = tw(wp, word);
+                float chip = 11 + wordW + 10 + bw + 10;
                 if (lineH == 0 || x + chip > PW - M) {
                     if (lineH > 0) {
                         b.y += lineH;
                     }
-                    b.ensure(24);
+                    b.ensure(26);
                     x = M;
-                    lineH = 24;
+                    lineH = 26;
                 }
-                round(b.canvas, x, b.y, x + chip, b.y + 20, 10, C_CARD);
+                float chipH = 22;
+                float centerY = b.y + chipH / 2f;
+                round(b.canvas, x, b.y, x + chip, b.y + chipH, 11, C_CARD);
                 Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
                 border.setStyle(Paint.Style.STROKE);
                 border.setStrokeWidth(0.8f);
                 border.setColor(r.lang == Db.LANG_ZH ? 0x33E8556D : C_DIV);
-                b.canvas.drawRoundRect(new RectF(x, b.y, x + chip, b.y + 20), 10, 10, border);
-                b.canvas.drawText(r.content, x + 11, b.y + 14, wp);
-                drawBadges(b, x + 11 + tw(wp, r.content) + 8, b.y + 10, 6.5f, ps2);
+                b.canvas.drawRoundRect(new RectF(x, b.y, x + chip, b.y + chipH), 11, 11, border);
+                b.canvas.drawText(word, x + 11, baselineForCenter(wp, centerY), wp);
+                drawBadges(b, x + 11 + wordW + 10, centerY, 6.5f, ps2);
                 x += chip + 6;
             }
             b.y += lineH + 8;
@@ -445,7 +466,7 @@ public final class PdfExporter {
         b.y += 70 + 14;
 
         int[] tints = {0xFFEAF1FE, 0xFFE6F8EE, 0xFFFEF3E2, 0xFFFDEEF1};
-        float cw = (CW - 12) / 2, chh = 88;
+        float cw = (CW - 12) / 2, chh = 96;
 
         for (int langIdx = 0; langIdx < 2; langIdx++) {
             List<Record> list = new ArrayList<Record>();
@@ -478,14 +499,19 @@ public final class PdfExporter {
                 Paint np = b.p(8, 0x66212B36, true);
                 b.canvas.drawText(num, x + 12, rowTop + 15, np);
 
-                Paint wp = b.p(16, C_DARK, true);
+                Paint wp = b.p(15, C_DARK, true);
                 String word = shrinkToWidth(r.content, wp, cw - 28, 10);
                 b.canvas.drawText(word, x + (cw - tw(wp, word)) / 2f,
-                        rowTop + chh / 2f - 10 - (wp.ascent() + wp.descent()) / 2, wp);
+                        baselineForCenter(wp, rowTop + 38), wp);
 
                 List<Integer> ps2 = parts(r.mastery);
-                float bw = badgesWidth(b, 7, ps2);
-                drawBadgesOnTint(b, x + (cw - bw) / 2f, rowTop + chh / 2f + 4, 7, ps2);
+                float badgeText = 7;
+                float bw = badgesWidth(b, badgeText, ps2);
+                while (bw > cw - 20 && badgeText > 5) {
+                    badgeText -= 0.5f;
+                    bw = badgesWidth(b, badgeText, ps2);
+                }
+                drawBadgesOnTint(b, x + (cw - bw) / 2f, rowTop + 62, badgeText, ps2);
 
                 Paint dp = b.p(7, C_SEC, false);
                 String ds = Dates.shortDate(r.date);
@@ -504,17 +530,6 @@ public final class PdfExporter {
             b.y += 8;
         }
         b.finish();
-    }
-
-    private static void drawBadgesOnTint(Book b, float x, float yCenter, float text, List<Integer> parts) {
-        for (int i : parts) {
-            float w = badgeWidth(b, text, i);
-            float h = text + 7;
-            round(b.canvas, x, yCenter - h / 2, x + w, yCenter + h / 2, h / 2, 0xFFFFFFFF);
-            Paint m = b.p(text, M_FG[i], true);
-            b.canvas.drawText(M_TEXT[i], x + 7, yCenter - (m.ascent() + m.descent()) / 2, m);
-            x += w + 4;
-        }
     }
 
     // ---------- 样式 3:学习清单 ----------
@@ -576,7 +591,7 @@ public final class PdfExporter {
                     round(b.canvas, M + 2, b.y, PW - M - 2, b.y + rh, 4, 0xFFF7F9FD);
                 }
                 Paint wp = b.p(9.5f, C_DARK, false);
-                String word = shrinkToWidth(r.content, wp, 280, 8);
+                String word = shrinkToWidth(r.content, wp, 270, 8);
                 b.canvas.drawText(word, M + 14, b.y + 15, wp);
                 if (r.lang == Db.LANG_ZH) {
                     round(b.canvas, M + 8, b.y + 8.5f, M + 12, b.y + 12.5f, 2, C_ZH);

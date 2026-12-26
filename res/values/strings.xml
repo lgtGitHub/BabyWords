@@ -44,6 +44,7 @@
 
     <string name="export_pdf">导出 PDF</string>
     <string name="pick_pdf_style">选择导出样式</string>
+    <string name="pick_pdf_style_desc">选择适合留存与分享的 PDF 版式</string>
     <string name="style_report">成长报告</string>
     <string name="style_report_desc">统计图表 + 按日明细,适合留存打印</string>
     <string name="style_cards">精美词卡</string>
