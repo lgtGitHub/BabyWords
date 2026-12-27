@@ -29,10 +29,9 @@ jobs:
           packages: "platforms;android-34 build-tools;34.0.0"
           log-accepted-android-sdk-licenses: false
 
-      - name: Build and verify APK
+      - name: Prepare signing key
         shell: bash
         env:
-          JDK_HOME: ${{ env.JAVA_HOME }}
           # 仓库 Secrets 中配置正式签名密钥后，CI 产物可直接用于覆盖升级；
           # 未配置时（如外部 PR）退回到临时密钥，仅用于构建验证。
           KEYSTORE_B64: ${{ secrets.BABYWORDS_KEYSTORE_BASE64 }}
@@ -49,7 +48,12 @@ jobs:
             echo "SIGNED_WITH_RELEASE_KEY=false" >> "$GITHUB_ENV"
             echo "::warning::未配置 Release 签名密钥，本次使用临时密钥，仅用于构建验证"
           fi
-          bash ./build.sh
+
+      - name: Build and verify APK
+        shell: bash
+        env:
+          JDK_HOME: ${{ env.JAVA_HOME }}
+        run: bash ./build.sh
 
       - name: Assert release signing certificate
         if: env.SIGNED_WITH_RELEASE_KEY == 'true'
