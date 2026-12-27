@@ -82,8 +82,8 @@ Android/data/com.babywords.record/files/Documents/pdf/
 
 ```text
 文件：BabyWords-v1.5.apk
-大小：89,965 字节
-SHA-256：fd9dbfcaeac0b76f71e2b80aabea2b6e7bc9b7410af1cc99ecf851e13c01a4ab
+大小：94,061 字节
+SHA-256：5dae4a5ba4bc988b4546cc81eea95d5299a65031f4bb9f627171da9ba8960973
 ```
 
 </details>
