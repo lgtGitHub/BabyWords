@@ -33,9 +33,35 @@ jobs:
         shell: bash
         env:
           JDK_HOME: ${{ env.JAVA_HOME }}
-          # This key exists only in the temporary CI runner. Never use it for releases.
-          BABYWORDS_KEYSTORE_PASS: ci-build-only-not-a-release-key
-        run: bash ./build.sh
+          # 仓库 Secrets 中配置正式签名密钥后，CI 产物可直接用于覆盖升级；
+          # 未配置时（如外部 PR）退回到临时密钥，仅用于构建验证。
+          KEYSTORE_B64: ${{ secrets.BABYWORDS_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.BABYWORDS_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_B64:-}" ] && [ -n "${KEYSTORE_PASS:-}" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > release.keystore
+            printf 'BABYWORDS_KEYSTORE_PASS=%s\n' "$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "SIGNED_WITH_RELEASE_KEY=true" >> "$GITHUB_ENV"
+            echo "已载入 Release 签名密钥"
+          else
+            printf 'BABYWORDS_KEYSTORE_PASS=%s\n' "ci-build-only-not-a-release-key" >> "$GITHUB_ENV"
+            echo "SIGNED_WITH_RELEASE_KEY=false" >> "$GITHUB_ENV"
+            echo "::warning::未配置 Release 签名密钥，本次使用临时密钥，仅用于构建验证"
+          fi
+          bash ./build.sh
+
+      - name: Assert release signing certificate
+        if: env.SIGNED_WITH_RELEASE_KEY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          SIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner.bat"
+          CERTS=$("$SIGNER" verify --print-certs dist/BabyWords-v1.2.apk)
+          echo "$CERTS"
+          echo "$CERTS" | grep -qi "be83ba34123b27ae7dfe1b35e38521d8ac41fb1025fec481bccd558fc30d3c6f" \
+            || { echo "::error::APK 签名证书与正式发布密钥不一致"; exit 1; }
+          echo "签名证书校验通过：与正式发布密钥一致"
 
       - name: Upload CI APK
         uses: actions/upload-artifact@v4

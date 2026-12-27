@@ -125,6 +125,8 @@ bash build.sh
 
 > 请离线备份签名文件。升级安装必须使用同一签名；CI 中生成的临时签名 APK 仅用于构建验证，不应用于正式版本升级。
 
+GitHub Actions 会优先使用仓库 Secrets 中的正式签名密钥（`BABYWORDS_KEYSTORE_BASE64` 与 `BABYWORDS_KEYSTORE_PASS`），并在签名后校验证书 SHA-256 指纹 `be83ba34…30d3c6f`；未配置密钥时（例如外部 PR）自动退回临时密钥，仅验证能否构建成功。
+
 ## 技术实现
 
 | 项目 | 实现 |
