@@ -44,14 +44,30 @@
 
     <string name="export_pdf">导出 PDF</string>
     <string name="pick_pdf_style">选择导出样式</string>
-    <string name="pick_pdf_style_desc">选择适合留存与分享的 PDF 版式</string>
+    <string name="pick_pdf_style_desc">点选样式可先预览,再分享或保存</string>
     <string name="style_report">成长报告</string>
     <string name="style_report_desc">统计图表 + 按日明细,适合留存打印</string>
     <string name="style_cards">精美词卡</string>
     <string name="style_cards_desc">彩色卡片式排版,一目了然</string>
     <string name="style_table">学习清单</string>
     <string name="style_table_desc">按月分组的表格清单,简洁紧凑</string>
+    <string name="style_calendar">月度打卡日历</string>
+    <string name="style_calendar_desc">每月一页日历格,记录每天的词汇</string>
+    <string name="style_flashcard">裁剪抽认卡</string>
+    <string name="style_flashcard_desc">带虚线裁切框,打印做成实体词卡</string>
+    <string name="style_timeline">成长时间轴</string>
+    <string name="style_timeline_desc">按日期串起学习旅程,适合留念</string>
     <string name="toast_no_records">还没有记录,先添加几个词汇吧</string>
     <string name="toast_pdf_saved">PDF 已导出</string>
     <string name="toast_pdf_failed">导出失败,请重试</string>
+
+    <string name="preview_title">导出预览</string>
+    <string name="preview_loading">正在生成预览…</string>
+    <string name="preview_prev">上一页</string>
+    <string name="preview_next">下一页</string>
+    <string name="preview_share">分享 PDF</string>
+    <string name="preview_reselect">换个样式</string>
+    <string name="preview_page">%1$d / %2$d 页</string>
+    <string name="preview_style_label">%1$s · 共 %2$d 页</string>
+    <string name="preview_empty">预览不可用</string>
 </resources>

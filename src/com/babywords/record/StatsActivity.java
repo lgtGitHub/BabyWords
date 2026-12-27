@@ -1,9 +1,7 @@
 package com.babywords.record;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -177,7 +175,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
             win.setDimAmount(0.45f);
             WindowManager.LayoutParams lp = win.getAttributes();
             lp.width = Math.min((int) (getResources().getDisplayMetrics().widthPixels * 0.92f), dp(380));
-            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            lp.height = Math.min((int) (getResources().getDisplayMetrics().heightPixels * 0.82f), dp(560));
             win.setAttributes(lp);
         }
 
@@ -185,22 +183,31 @@ public class StatsActivity extends Activity implements View.OnClickListener {
             @Override
             public void onClick(View v) {
                 int style = -1;
-                if (v.getId() == R.id.llStyleReport) {
+                int id = v.getId();
+                if (id == R.id.llStyleReport) {
                     style = PdfExporter.STYLE_REPORT;
-                } else if (v.getId() == R.id.llStyleCards) {
+                } else if (id == R.id.llStyleCards) {
                     style = PdfExporter.STYLE_CARDS;
-                } else if (v.getId() == R.id.llStyleTable) {
+                } else if (id == R.id.llStyleTable) {
                     style = PdfExporter.STYLE_TABLE;
+                } else if (id == R.id.llStyleCalendar) {
+                    style = PdfExporter.STYLE_CALENDAR;
+                } else if (id == R.id.llStyleFlashcard) {
+                    style = PdfExporter.STYLE_FLASHCARD;
+                } else if (id == R.id.llStyleTimeline) {
+                    style = PdfExporter.STYLE_TIMELINE;
                 }
                 dialog.dismiss();
                 if (style >= 0) {
-                    export(style);
+                    previewExport(style);
                 }
             }
         };
-        view.findViewById(R.id.llStyleReport).setOnClickListener(pick);
-        view.findViewById(R.id.llStyleCards).setOnClickListener(pick);
-        view.findViewById(R.id.llStyleTable).setOnClickListener(pick);
+        int[] ids = {R.id.llStyleReport, R.id.llStyleCards, R.id.llStyleTable,
+                R.id.llStyleCalendar, R.id.llStyleFlashcard, R.id.llStyleTimeline};
+        for (int id : ids) {
+            view.findViewById(id).setOnClickListener(pick);
+        }
         view.findViewById(R.id.btnCancelExportStyle).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -210,7 +217,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
         dialog.show();
     }
 
-    private void export(int style) {
+    private void previewExport(int style) {
         try {
             File base = getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS);
             if (base == null) {
@@ -220,22 +227,18 @@ public class StatsActivity extends Activity implements View.OnClickListener {
             if (!dir.exists()) {
                 dir.mkdirs();
             }
-            String[] names = {"report", "cards", "table"};
-            File out = new File(dir, "启蒙记录-" + names[style] + "-" + Dates.today() + ".pdf");
-            PdfExporter.export(out, style, db.allRecords());
-            PdfShare.sharePdf(this, out);
-            Toast.makeText(this, R.string.toast_pdf_saved, Toast.LENGTH_SHORT).show();
+            final File out = new File(dir,
+                    "启蒙记录-" + PdfExporter.styleFile(style) + "-" + Dates.today() + ".pdf");
+            ExportPreview.generateAndShow(this, style, out, db.allRecords(),
+                    new ExportPreview.OnReselect() {
+                        @Override
+                        public void onReselect() {
+                            pickPdfStyle();
+                        }
+                    });
         } catch (Exception e) {
             android.util.Log.e("BabyWords", "PDF export failed", e);
-            String msg = e.getClass().getSimpleName();
-            if (e.getMessage() != null) {
-                msg += "\n" + e.getMessage();
-            }
-            new AlertDialog.Builder(this)
-                    .setTitle(R.string.toast_pdf_failed)
-                    .setMessage(msg)
-                    .setPositiveButton(R.string.cancel, null)
-                    .show();
+            ExportPreview.showError(this, e);
         }
     }
 

@@ -17,13 +17,25 @@ import java.util.TreeMap;
 
 /**
  * 纯 android.graphics.pdf 实现,无第三方依赖。
- * 三种导出样式:0 成长报告 / 1 精美词卡 / 2 学习清单,均为 A4 自动分页。
+ * 六种导出样式:0 成长报告 / 1 精美词卡 / 2 学习清单 /
+ * 3 月度打卡日历 / 4 抽认卡 / 5 成长时间轴,均为 A4 自动分页。
  */
 public final class PdfExporter {
 
     public static final int STYLE_REPORT = 0;
     public static final int STYLE_CARDS = 1;
     public static final int STYLE_TABLE = 2;
+    public static final int STYLE_CALENDAR = 3;
+    public static final int STYLE_FLASHCARD = 4;
+    public static final int STYLE_TIMELINE = 5;
+    public static final int STYLE_COUNT = 6;
+
+    private static final String[] STYLE_NAMES = {
+            "成长报告", "精美词卡", "学习清单", "月度打卡日历", "抽认卡", "成长时间轴"
+    };
+    private static final String[] STYLE_FILES = {
+            "report", "cards", "table", "calendar", "flashcard", "timeline"
+    };
 
     static final float PW = 595, PH = 842;
     static final float M = 42;
@@ -47,6 +59,14 @@ public final class PdfExporter {
     private PdfExporter() {
     }
 
+    public static String styleName(int style) {
+        return STYLE_NAMES[style >= 0 && style < STYLE_NAMES.length ? style : 0];
+    }
+
+    public static String styleFile(int style) {
+        return STYLE_FILES[style >= 0 && style < STYLE_FILES.length ? style : 0];
+    }
+
     public static void export(File out, int style, List<Record> records) throws IOException {
         PdfDocument doc = new PdfDocument();
         Typeface tf = font();
@@ -55,6 +75,12 @@ public final class PdfExporter {
                 cards(doc, tf, records);
             } else if (style == STYLE_TABLE) {
                 table(doc, tf, records);
+            } else if (style == STYLE_CALENDAR) {
+                calendar(doc, tf, records);
+            } else if (style == STYLE_FLASHCARD) {
+                flashcard(doc, tf, records);
+            } else if (style == STYLE_TIMELINE) {
+                timeline(doc, tf, records);
             } else {
                 report(doc, tf, records);
             }
@@ -616,6 +642,324 @@ public final class PdfExporter {
                 b.y += rh;
             }
             b.y += 12;
+        }
+        b.finish();
+    }
+
+    private static Paint stroke(int color, float width) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(width);
+        p.setColor(color);
+        return p;
+    }
+
+    private static void dashedRect(Canvas c, float l, float t, float r, float b,
+                                   float radius, int color, float dash, float gap) {
+        Paint p = stroke(color, 0.9f);
+        p.setPathEffect(new android.graphics.DashPathEffect(new float[]{dash, gap}, 0));
+        c.drawRoundRect(new RectF(l, t, r, b), radius, radius, p);
+    }
+
+    private static LinkedHashMap<String, List<Record>> groupByMonth(List<Record> records, boolean desc) {
+        LinkedHashMap<String, List<Record>> out = new LinkedHashMap<String, List<Record>>();
+        for (int k = 0; k < records.size(); k++) {
+            Record r = records.get(desc ? records.size() - 1 - k : k);
+            String key = r.date.substring(0, 7);
+            List<Record> list = out.get(key);
+            if (list == null) {
+                list = new ArrayList<Record>();
+                out.put(key, list);
+            }
+            list.add(r);
+        }
+        return out;
+    }
+
+    private static LinkedHashMap<String, List<Record>> groupByDate(List<Record> records, boolean desc) {
+        LinkedHashMap<String, List<Record>> out = new LinkedHashMap<String, List<Record>>();
+        for (int k = 0; k < records.size(); k++) {
+            Record r = records.get(desc ? records.size() - 1 - k : k);
+            List<Record> list = out.get(r.date);
+            if (list == null) {
+                list = new ArrayList<Record>();
+                out.put(r.date, list);
+            }
+            list.add(r);
+        }
+        return out;
+    }
+
+    // ---------- 样式 4:月度打卡日历 ----------
+
+    private static void calendar(PdfDocument doc, Typeface tf, List<Record> records) {
+        Book b = new Book(doc, tf, "启蒙记录 · 月度打卡日历");
+        LinkedHashMap<String, List<Record>> byMonth = groupByMonth(records, false);
+        b.newPage();
+
+        round(b.canvas, M, b.y, PW - M, b.y + 70, 14, C_PRIMARY);
+        Paint pt = b.p(19, 0xFFFFFFFF, true);
+        b.canvas.drawText("启蒙记录 · 月度打卡日历", M + 24, b.y + 36, pt);
+        Paint ps = b.p(9.5f, 0xB8FFFFFF, false);
+        String sub = "共 " + byMonth.size() + " 个月 · " + records.size() + " 词 · " + Dates.formatCn(Dates.today());
+        b.canvas.drawText(sub, M + 24, b.y + 56, ps);
+        b.y += 70 + 14;
+
+        String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
+        boolean first = true;
+        for (Map.Entry<String, List<Record>> e : byMonth.entrySet()) {
+            if (!first) {
+                b.newPage();
+                round(b.canvas, M, b.y, PW - M, b.y + 26, 7, 0xFFEAF0FE);
+                Paint cont = b.p(9.5f, C_PRIMARY, true);
+                b.canvas.drawText("启蒙记录 · 月度打卡日历", M + 12, b.y + 17, cont);
+                b.y += 34;
+            }
+            first = false;
+
+            String[] ym = e.getKey().split("-");
+            int year = Integer.parseInt(ym[0]);
+            int month = Integer.parseInt(ym[1]) - 1;
+            LinkedHashMap<String, List<Record>> byDate = groupByDate(e.getValue(), false);
+
+            b.ensure(50);
+            Paint mh = b.p(12, C_DARK, true);
+            b.canvas.drawText(Dates.monthTitle(year, month), M + 2, b.y + 12, mh);
+            Paint ms = b.p(8.5f, C_SEC, false);
+            String stat = e.getValue().size() + " 词 · 学习 " + byDate.size() + " 天";
+            b.canvas.drawText(stat, PW - M - 2 - tw(ms, stat), b.y + 12, ms);
+            b.y += 22;
+
+            float colW = CW / 7f;
+            round(b.canvas, M, b.y, PW - M, b.y + 18, 5, 0xFFEEF3FD);
+            Paint wp = b.p(8, C_SEC, true);
+            for (int i = 0; i < 7; i++) {
+                b.canvas.drawText(wk[i], M + i * colW + (colW - tw(wp, wk[i])) / 2f, b.y + 12.5f, wp);
+            }
+            b.y += 22;
+
+            int firstWd = Dates.firstWeekday(year, month);
+            int days = Dates.daysInMonth(year, month);
+            int rows = (firstWd + days + 6) / 7;
+            float cellH = rows <= 5 ? 86 : 75;
+            Paint bd = stroke(C_DIV, 0.7f);
+            for (int row = 0; row < rows; row++) {
+                float top = b.y + row * cellH;
+                for (int col = 0; col < 7; col++) {
+                    int day = row * 7 + col - firstWd + 1;
+                    float l = M + col * colW;
+                    float r = (col == 6) ? PW - M : l + colW;
+                    boolean has = day >= 1 && day <= days
+                            && byDate.containsKey(Dates.fromYmd(year, month, day));
+                    round(b.canvas, l + 1.5f, top + 1.5f, r - 1.5f, top + cellH - 1.5f, 6,
+                            has ? 0xFFEDF3FF : C_CARD);
+                    b.canvas.drawRoundRect(new RectF(l + 1.5f, top + 1.5f, r - 1.5f, top + cellH - 1.5f),
+                            6, 6, bd);
+                    if (day < 1 || day > days) {
+                        continue;
+                    }
+                    Paint np = b.p(8.5f, has ? C_PRIMARY : C_SEC, true);
+                    b.canvas.drawText(String.valueOf(day), l + 6, top + 13, np);
+                    if (!has) {
+                        continue;
+                    }
+                    List<Record> list = byDate.get(Dates.fromYmd(year, month, day));
+                    sortLangFirst(list);
+                    float wy = top + 25;
+                    int shown = 0;
+                    while (shown < list.size() && shown < 3) {
+                        Record rec = list.get(shown);
+                        Paint w = b.p(7.3f, rec.lang == Db.LANG_ZH ? C_ZH : C_DARK, false);
+                        String word = shrinkToWidth(rec.content, w, colW - 11, 5.5f);
+                        b.canvas.drawText(word, l + 5, wy, w);
+                        wy += 10.5f;
+                        shown++;
+                    }
+                    if (list.size() > 3) {
+                        Paint more = b.p(7, C_PRIMARY, true);
+                        b.canvas.drawText("+" + (list.size() - 3) + " 词", l + 5, wy, more);
+                    }
+                    boolean[] mastered = new boolean[3];
+                    for (Record rec : list) {
+                        for (int i = 0; i < 3; i++) {
+                            if (rec.has(M_BIT[i])) {
+                                mastered[i] = true;
+                            }
+                        }
+                    }
+                    Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    for (int i = 0; i < 3; i++) {
+                        dot.setColor(mastered[i] ? M_FG[i] : C_TRACK);
+                        b.canvas.drawCircle(l + 8 + i * 8, top + cellH - 7, 2.3f, dot);
+                    }
+                }
+            }
+            b.y += rows * cellH + 10;
+
+            Paint lg = b.p(8, C_SEC, false);
+            b.canvas.drawText("浅蓝底 = 当日有记录", M + 2, b.y + 7, lg);
+            float lx = M + 108;
+            for (int i = 0; i < 3; i++) {
+                Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+                dot.setColor(M_FG[i]);
+                b.canvas.drawCircle(lx, b.y + 4, 2.8f, dot);
+                b.canvas.drawText(M_TEXT[i], lx + 6, b.y + 7, lg);
+                lx += 48;
+            }
+            b.y += 18;
+        }
+        b.finish();
+    }
+
+    // ---------- 样式 5:抽认卡(可裁剪) ----------
+
+    private static void flashcard(PdfDocument doc, Typeface tf, List<Record> records) {
+        Book b = new Book(doc, tf, "启蒙记录 · 抽认卡");
+        b.newPage();
+
+        round(b.canvas, M, b.y, PW - M, b.y + 62, 14, C_PRIMARY);
+        Paint pt = b.p(19, 0xFFFFFFFF, true);
+        b.canvas.drawText("启蒙记录 · 抽认卡", M + 24, b.y + 34, pt);
+        Paint ps = b.p(9.5f, 0xB8FFFFFF, false);
+        String sub = "共 " + records.size() + " 张 · 沿虚线裁剪即可做成实体抽认卡";
+        b.canvas.drawText(sub, M + 24, b.y + 53, ps);
+        b.y += 62 + 12;
+
+        float gapX = 12, gapY = 10;
+        float cw = (CW - gapX) / 2f, ch = 154;
+        int col = 0, row = 0, idx = 0;
+        float rowTop = b.y;
+        for (Record r : records) {
+            if (col == 0) {
+                b.ensure(ch + gapY);
+                rowTop = b.y;
+            }
+            float x = M + col * (cw + gapX);
+            drawFlashCard(b, r, idx + 1, x, rowTop, cw, ch);
+            col++;
+            idx++;
+            if (col == 2) {
+                col = 0;
+                row++;
+                b.y = rowTop + ch + gapY;
+                if (row == 4 && idx < records.size()) {
+                    row = 0;
+                    b.newPage();
+                    round(b.canvas, M, b.y, PW - M, b.y + 24, 6, 0xFFEAF0FE);
+                    Paint hp = b.p(9, C_PRIMARY, true);
+                    b.canvas.drawText("启蒙记录 · 抽认卡（续）", M + 10, b.y + 16, hp);
+                    b.y += 30;
+                }
+            }
+        }
+        b.finish();
+    }
+
+    private static void drawFlashCard(Book b, Record r, int num, float x, float y, float w, float h) {
+        dashedRect(b.canvas, x - 3, y - 3, x + w + 3, y + h + 3, 10, 0xFFB8C6E0, 4, 3);
+        round(b.canvas, x, y, x + w, y + h, 8, C_CARD);
+        b.canvas.drawRoundRect(new RectF(x, y, x + w, y + h), 8, 8, stroke(C_DIV, 0.8f));
+        int accent = r.lang == Db.LANG_ZH ? C_ZH : C_PRIMARY;
+        round(b.canvas, x, y + 12, x + 3, y + h - 12, 1.5f, accent);
+
+        String tag = r.lang == Db.LANG_ZH ? "中文" : "EN";
+        Paint tp = b.p(7.5f, 0xFFFFFFFF, true);
+        float tagW = tw(tp, tag) + 12;
+        round(b.canvas, x + 12, y + 10, x + 12 + tagW, y + 24, 7, accent);
+        b.canvas.drawText(tag, x + 18, y + 19.5f, tp);
+        Paint np = b.p(7.5f, C_SEC, false);
+        String ns = "#" + String.format(java.util.Locale.US, "%02d", num);
+        b.canvas.drawText(ns, x + w - 12 - tw(np, ns), y + 20, np);
+
+        Paint wp = b.p(20, C_DARK, true);
+        String word = shrinkToWidth(r.content, wp, w - 30, 10);
+        b.canvas.drawText(word, x + (w - tw(wp, word)) / 2f,
+                baselineForCenter(wp, y + h * 0.47f), wp);
+
+        b.canvas.drawLine(x + 22, y + h - 42, x + w - 22, y + h - 42, stroke(C_DIV, 0.7f));
+        List<Integer> ps = parts(r.mastery);
+        float bt = 6.5f;
+        float bw = badgesWidth(b, bt, ps);
+        while (bw > w - 24 && bt > 5) {
+            bt -= 0.5f;
+            bw = badgesWidth(b, bt, ps);
+        }
+        drawBadges(b, x + (w - bw) / 2f, y + h - 28, bt, ps);
+        Paint dp = b.p(7, C_SEC, false);
+        String ds = Dates.shortDate(r.date);
+        b.canvas.drawText(ds, x + (w - tw(dp, ds)) / 2f, y + h - 9, dp);
+    }
+
+    // ---------- 样式 6:成长时间轴 ----------
+
+    private static void timeline(PdfDocument doc, Typeface tf, List<Record> records) {
+        Book b = new Book(doc, tf, "启蒙记录 · 成长时间轴");
+        b.newPage();
+
+        round(b.canvas, M, b.y, PW - M, b.y + 70, 14, C_PRIMARY);
+        Paint pt = b.p(19, 0xFFFFFFFF, true);
+        b.canvas.drawText("启蒙记录 · 成长时间轴", M + 24, b.y + 36, pt);
+        Paint ps = b.p(9.5f, 0xB8FFFFFF, false);
+        String sub = "从第一个词到今天 · 共 " + records.size() + " 词 · " + Dates.formatCn(Dates.today());
+        b.canvas.drawText(sub, M + 24, b.y + 56, ps);
+        b.y += 70 + 14;
+
+        float axisX = M + 52;
+        float cardL = axisX + 16;
+        float cardR = PW - M;
+        float cardW = cardR - cardL;
+        Paint axisP = stroke(0xFFC9D8F5, 1.4f);
+        Paint dotP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dotP.setColor(C_PRIMARY);
+        Paint bd = stroke(C_DIV, 0.7f);
+
+        for (Map.Entry<String, List<Record>> me : groupByMonth(records, false).entrySet()) {
+            String[] ym = me.getKey().split("-");
+            String mTitle = Dates.monthTitle(Integer.parseInt(ym[0]), Integer.parseInt(ym[1]) - 1);
+            b.ensure(44);
+            String label = mTitle + "  ·  " + me.getValue().size() + " 词";
+            round(b.canvas, M, b.y, PW - M, b.y + 22, 8, 0xFFEAF0FE);
+            round(b.canvas, M, b.y + 5, M + 3, b.y + 17, 1.5f, C_PRIMARY);
+            Paint mh = b.p(10, C_PRIMARY, true);
+            b.canvas.drawText(label, M + 11, b.y + 15, mh);
+            b.y += 30;
+
+            float lineTop = b.y;
+            for (Map.Entry<String, List<Record>> de : groupByDate(me.getValue(), false).entrySet()) {
+                List<Record> list = de.getValue();
+                sortLangFirst(list);
+                float rowH = 16 + list.size() * 21 + 6;
+                b.ensure(rowH);
+                if (lineTop > b.y) {
+                    lineTop = b.y;
+                }
+                float cy = b.y + 18;
+                b.canvas.drawLine(axisX, Math.max(lineTop - 6, b.y - 6), axisX, cy, axisP);
+                b.canvas.drawCircle(axisX, cy, 3.8f, dotP);
+                String[] md = de.getKey().split("-");
+                String dl = Integer.parseInt(md[1]) + "/" + Integer.parseInt(md[2]);
+                Paint dp = b.p(8.5f, C_PRIMARY, true);
+                b.canvas.drawText(dl, axisX - 10 - tw(dp, dl), cy + 3, dp);
+
+                round(b.canvas, cardL, b.y, cardR, b.y + rowH, 9, C_CARD);
+                b.canvas.drawRoundRect(new RectF(cardL, b.y, cardR, b.y + rowH), 9, 9, bd);
+                for (int i = 0; i < list.size(); i++) {
+                    Record r = list.get(i);
+                    float midY = b.y + 16 + i * 21 + 10.5f;
+                    List<Integer> ps2 = parts(r.mastery);
+                    float bw = badgesWidth(b, 6.5f, ps2);
+                    if (r.lang == Db.LANG_ZH) {
+                        round(b.canvas, cardL + 10, midY - 2, cardL + 14, midY + 2, 2, C_ZH);
+                    }
+                    Paint wp = b.p(10, C_DARK, true);
+                    String word = shrinkToWidth(r.content, wp, cardW - 36 - bw, 7.5f);
+                    b.canvas.drawText(word, cardL + 20, baselineForCenter(wp, midY), wp);
+                    drawBadges(b, cardR - 12 - bw, midY, 6.5f, ps2);
+                }
+                lineTop = cy;
+                b.y += rowH + 10;
+            }
+            b.y += 8;
         }
         b.finish();
     }
