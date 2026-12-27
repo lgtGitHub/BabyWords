@@ -10,7 +10,7 @@
 
   [English](#english) · [功能亮点](#功能亮点) · [安装使用](#安装到手机) · [源码构建](#从源码构建)
 
-  [![下载 APK](https://img.shields.io/badge/下载_APK-v1.4-4C7DF0?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.4.apk)
+  [![下载 APK](https://img.shields.io/badge/下载_APK-v1.5-4C7DF0?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.5.apk)
 
   [![Build APK](https://github.com/lgtGitHub/BabyWords/actions/workflows/build.yml/badge.svg)](https://github.com/lgtGitHub/BabyWords/actions/workflows/build.yml)
   [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#安装到手机)
@@ -23,7 +23,7 @@
 
 - **为中英双语启蒙设计**：英文单词与中文词汇分开记录、分开统计。
 - **不只记数量，也记掌握程度**：每个词可标记「会听 / 会说 / 会认」，支持多选。
-- **看得见的成长轨迹**：月历、累计词汇曲线、每日新增与掌握程度分布一目了然。
+- **看得见的成长轨迹**：月历、按真实日期跨度绘制的词汇增长曲线、每日新增柱与掌握程度分布一目了然。
 - **所见即所得的成长报告**：六种 PDF 版式支持导出前逐页预览，确认后再分享或保存。
 - **隐私优先**：应用本身不联网，没有账号体系，不申请任何 Android 权限。
 - **足够轻量**：纯原生 Java，零第三方依赖，最低支持 Android 5.0。
@@ -49,7 +49,8 @@
 ### 学习统计
 
 - 总词汇量、本月新增、英文单词数和中文词汇数四张统计卡片。
-- 累计词汇量增长折线图、掌握程度分布和每日新增列表。
+- 词汇量增长图：横轴按真实日期跨度展示（学习间隔不再被压平），带整数刻度、每日新增细柱，轻触曲线可查看当天新增与累计词数；PDF 成长报告使用同一套图表。
+- 掌握程度分布和每日新增列表。
 - 点击每日新增中的日期，可直接跳回对应日期的记录。
 - 英文与中文均可独立筛选查看。
 
@@ -72,7 +73,7 @@ Android/data/com.babywords.record/files/Documents/pdf/
 
 **系统要求：Android 5.0 或更高版本。**
 
-1. [直接下载 BabyWords v1.4 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.4.apk)，或将仓库中的 `dist/BabyWords-v1.4.apk` 传到手机。
+1. [直接下载 BabyWords v1.5 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.5.apk)，或将仓库中的 `dist/BabyWords-v1.5.apk` 传到手机。
 2. 点击 APK 文件，按系统提示允许安装来自当前来源的应用。
 3. 安装完成后，打开桌面上的「启蒙记录」即可使用，无需注册或登录。
 
@@ -80,7 +81,7 @@ Android/data/com.babywords.record/files/Documents/pdf/
 <summary>APK 校验信息</summary>
 
 ```text
-文件：BabyWords-v1.4.apk
+文件：BabyWords-v1.5.apk
 大小：89,965 字节
 SHA-256：fd9dbfcaeac0b76f71e2b80aabea2b6e7bc9b7410af1cc99ecf851e13c01a4ab
 ```
@@ -124,7 +125,7 @@ export BABYWORDS_KEYSTORE_PASS="你的 keystore 密码"
 bash build.sh
 ```
 
-如果项目根目录没有 `release.keystore`，脚本会首次生成一份，别名为 `babywords`。构建产物位于 `dist/BabyWords-v1.4.apk`。
+如果项目根目录没有 `release.keystore`，脚本会首次生成一份，别名为 `babywords`。构建产物位于 `dist/BabyWords-v1.5.apk`。
 
 > 请离线备份签名文件。升级安装必须使用同一签名；CI 中生成的临时签名 APK 仅用于构建验证，不应用于正式版本升级。
 
@@ -149,12 +150,13 @@ GitHub Actions 会优先使用仓库 Secrets 中的正式签名密钥（`BABYWOR
 ├── res/                         # 布局、样式、图标与文案
 ├── scripts/                     # 构建与图片生成辅助工具
 ├── docs/images/                 # 真实应用截图与项目展示图
-├── dist/BabyWords-v1.4.apk      # 已签名的 v1.4 安装包
+├── dist/BabyWords-v1.5.apk      # 已签名的 v1.5 安装包
 └── build.sh                     # 一键构建脚本
 ```
 
 ## 版本历史
 
+- **v1.5（2026-12-27）**：优化词汇量增长图表，横轴按真实日期跨度展示，新增 Y 轴整数刻度、每日新增细柱与轻触查看详情；PDF 成长报告同步升级。
 - **v1.4（2026-12-27）**：新增导出预览（逐页浏览、翻页、换样式、确认后分享）；新增月度打卡日历、裁剪抽认卡、成长时间轴三种导出样式，共六种版式。
 - **v1.3（2026-12-27）**：重做导出样式选择弹窗为卡片式选项，补充图标与说明；修复词卡中单词与掌握徽章重叠的问题，统一报告与清单的间距。
 - **v1.2（2026-12-19）**：修复 PDF 导出最后一页未结束导致失败的问题；增强中文字体兼容性与错误提示。
@@ -180,7 +182,7 @@ GitHub Actions 会优先使用仓库 Secrets 中的正式签名密钥（`BABYWOR
 - Track listening, speaking, and reading mastery for each word.
 - Preview and export a growth report, word cards, checklist, monthly calendar, cut-out flashcards, or a growth timeline.
 
-**Download:** [BabyWords v1.4 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.4.apk)
+**Download:** [BabyWords v1.5 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.5.apk)
 
 **Build:** Use Windows Git Bash with JDK 17, Android Platform 34, and Build Tools 34.0.0. Set `JDK_HOME`, `ANDROID_HOME`, and `BABYWORDS_KEYSTORE_PASS`, then run `bash build.sh`.
 

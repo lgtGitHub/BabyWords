@@ -40,6 +40,7 @@
     <string name="date_title">每日新增</string>
     <string name="days_summary">累计学习 %1$d 天</string>
     <string name="chart_growth">词汇量增长</string>
+    <string name="chart_hint">累计 %1$d 词 · 学习 %2$d 天 · 轻触曲线看每日</string>
     <string name="chart_empty">暂无数据</string>
 
     <string name="export_pdf">导出 PDF</string>

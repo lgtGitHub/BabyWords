@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public final class Dates {
 
@@ -86,6 +87,21 @@ public final class Dates {
         Calendar c = Calendar.getInstance();
         c.set(year, month, day, 12, 0, 0);
         return DB.format(c.getTime());
+    }
+
+    /** 返回日期对应的天数序号(UTC 天,不受夏令时影响),用于按真实时间跨度绘制图表 */
+    public static long dayNumber(String date) {
+        int[] v = ymd(date);
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        c.clear();
+        c.set(v[0], v[1], v[2]);
+        return c.getTimeInMillis() / 86400000L;
+    }
+
+    /** 简短日期标签,如 11/20,适用于图表横轴 */
+    public static String shortMd(String date) {
+        int[] v = ymd(date);
+        return (v[1] + 1) + "/" + v[2];
     }
 
     public static String shortDate(String date) {

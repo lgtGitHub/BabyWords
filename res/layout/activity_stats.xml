@@ -237,11 +237,19 @@
                     android:textSize="15sp"
                     android:textStyle="bold"/>
 
+                <TextView
+                    android:id="@+id/tvChartHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"/>
+
                 <com.babywords.record.LineChartView
                     android:id="@+id/chartGrowth"
                     android:layout_width="match_parent"
-                    android:layout_height="170dp"
-                    android:layout_marginTop="10dp"/>
+                    android:layout_height="190dp"
+                    android:layout_marginTop="6dp"/>
             </LinearLayout>
 
             <LinearLayout

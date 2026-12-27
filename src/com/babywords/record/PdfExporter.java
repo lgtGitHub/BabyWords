@@ -345,19 +345,25 @@ public final class PdfExporter {
         b.canvas.drawText(daysNote, M + 2, b.y + 8, note);
         b.y += 18;
 
-        // 词汇量增长折线图
-        float gh = 148;
+        // 词汇量增长折线图(按真实日期跨度,叠加每日新增细柱)
+        float gh = 164;
         b.ensure(gh + 12);
         card(b.canvas, M, b.y, PW - M, b.y + gh, 10);
         Paint gt = b.p(10.5f, C_DARK, true);
         b.canvas.drawText("词汇量增长", M + 16, b.y + 22, gt);
         List<String> dates = new ArrayList<String>(byDate.keySet());
+        List<Integer> daily = new ArrayList<Integer>();
         List<Integer> cum = new ArrayList<Integer>();
         int run = 0;
         for (String d : dates) {
-            run += byDate.get(d);
+            int c = byDate.get(d);
+            run += c;
+            daily.add(c);
             cum.add(run);
         }
+        Paint gs = b.p(7.5f, C_SEC, false);
+        String gNote = "累计 " + run + " 词 · " + dates.size() + " 天";
+        b.canvas.drawText(gNote, PW - M - 16 - tw(gs, gNote), b.y + 22, gs);
         Paint lp = paint(tf, 8, C_PRIMARY, false);
         lp.setStyle(Paint.Style.STROKE);
         lp.setStrokeWidth(2);
@@ -371,10 +377,14 @@ public final class PdfExporter {
         Paint lb = b.p(8, C_PRIMARY, true);
         Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
         dp.setColor(C_PRIMARY);
+        dp.setStyle(Paint.Style.FILL);
         Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        LineChartView.drawSeries(b.canvas, dates, cum,
-                M + 14, b.y + 30, PW - M - 14, b.y + gh - 12,
-                lp, gp, tp, lb, dp, fp, false);
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bp.setColor(0x33324FC7);
+        bp.setStyle(Paint.Style.FILL);
+        LineChartView.drawSeries(b.canvas, dates, daily, cum,
+                M + 14, b.y + 32, PW - M - 14, b.y + gh - 12,
+                lp, gp, tp, lb, dp, fp, false, bp, null, null);
         b.y += gh + 14;
 
         // 掌握程度分布

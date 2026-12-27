@@ -37,6 +37,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
     private View vReadFill, vReadSpace;
     private LinearLayout llDates;
     private TextView tvDaysSummary;
+    private TextView tvChartHint;
     private LineChartView chartGrowth;
 
     @Override
@@ -62,6 +63,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
         vReadSpace = findViewById(R.id.vReadSpace);
         llDates = (LinearLayout) findViewById(R.id.llDates);
         tvDaysSummary = (TextView) findViewById(R.id.tvDaysSummary);
+        tvChartHint = (TextView) findViewById(R.id.tvChartHint);
         chartGrowth = (LineChartView) findViewById(R.id.chartGrowth);
 
         int[] ids = {R.id.btnFilterEn, R.id.btnFilterZh, R.id.btnNavRecords, R.id.btnExport};
@@ -113,6 +115,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
 
         List<String[]> rows = db.dateCounts(filter);
         chartGrowth.setData(rows);
+        tvChartHint.setText(getString(R.string.chart_hint, total, rows.size()));
         tvDaysSummary.setText(getString(R.string.days_summary, rows.size()));
 
         llDates.removeAllViews();
