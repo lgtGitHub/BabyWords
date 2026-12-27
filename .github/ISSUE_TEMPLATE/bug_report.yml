@@ -15,6 +15,7 @@ body:
     attributes:
       label: 应用版本
       options:
+        - v1.3
         - v1.2
         - 其他（请在问题描述中注明）
     validations:

@@ -10,7 +10,7 @@
 
   [English](#english) · [功能亮点](#功能亮点) · [安装使用](#安装到手机) · [源码构建](#从源码构建)
 
-  [![下载 APK](https://img.shields.io/badge/下载_APK-v1.2-4C7DF0?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.2.apk)
+  [![下载 APK](https://img.shields.io/badge/下载_APK-v1.3-4C7DF0?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.3.apk)
 
   [![Build APK](https://github.com/lgtGitHub/BabyWords/actions/workflows/build.yml/badge.svg)](https://github.com/lgtGitHub/BabyWords/actions/workflows/build.yml)
   [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#安装到手机)
@@ -26,7 +26,7 @@
 - **看得见的成长轨迹**：月历、累计词汇曲线、每日新增与掌握程度分布一目了然。
 - **可以留存和分享的成长报告**：一键导出成长报告、精美词卡或学习清单 PDF。
 - **隐私优先**：应用本身不联网，没有账号体系，不申请任何 Android 权限。
-- **足够轻量**：APK 约 62 KB，纯原生 Java，零第三方依赖，最低支持 Android 5.0。
+- **足够轻量**：APK 约 71 KB，纯原生 Java，零第三方依赖，最低支持 Android 5.0。
 
 ## 界面预览
 
@@ -69,7 +69,7 @@ Android/data/com.babywords.record/files/Documents/pdf/
 
 **系统要求：Android 5.0 或更高版本。**
 
-1. [直接下载 BabyWords v1.2 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.2.apk)，或将仓库中的 `dist/BabyWords-v1.2.apk` 传到手机。
+1. [直接下载 BabyWords v1.3 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.3.apk)，或将仓库中的 `dist/BabyWords-v1.3.apk` 传到手机。
 2. 点击 APK 文件，按系统提示允许安装来自当前来源的应用。
 3. 安装完成后，打开桌面上的「启蒙记录」即可使用，无需注册或登录。
 
@@ -77,9 +77,9 @@ Android/data/com.babywords.record/files/Documents/pdf/
 <summary>APK 校验信息</summary>
 
 ```text
-文件：BabyWords-v1.2.apk
-大小：63,741 字节
-SHA-256：1e3a8cb0358794c0cc32fa2afabdb9c4886182e5287ed21a66e6ed071cf83886
+文件：BabyWords-v1.3.apk
+大小：72,867 字节
+SHA-256：92cbc6ced49344990c80a3976381132b202faa96b482978e5b62d8e5a13fb11f
 ```
 
 </details>
@@ -121,7 +121,7 @@ export BABYWORDS_KEYSTORE_PASS="你的 keystore 密码"
 bash build.sh
 ```
 
-如果项目根目录没有 `release.keystore`，脚本会首次生成一份，别名为 `babywords`。构建产物位于 `dist/BabyWords-v1.2.apk`。
+如果项目根目录没有 `release.keystore`，脚本会首次生成一份，别名为 `babywords`。构建产物位于 `dist/BabyWords-v1.3.apk`。
 
 > 请离线备份签名文件。升级安装必须使用同一签名；CI 中生成的临时签名 APK 仅用于构建验证，不应用于正式版本升级。
 
@@ -146,12 +146,13 @@ GitHub Actions 会优先使用仓库 Secrets 中的正式签名密钥（`BABYWOR
 ├── res/                         # 布局、样式、图标与文案
 ├── scripts/                     # 构建与图片生成辅助工具
 ├── docs/images/                 # 真实应用截图与项目展示图
-├── dist/BabyWords-v1.2.apk      # 已签名的 v1.2 安装包
+├── dist/BabyWords-v1.3.apk      # 已签名的 v1.3 安装包
 └── build.sh                     # 一键构建脚本
 ```
 
 ## 版本历史
 
+- **v1.3（2026-12-27）**：重做导出样式选择弹窗为卡片式选项，补充图标与说明；修复词卡中单词与掌握徽章重叠的问题，统一报告与清单的间距。
 - **v1.2（2026-12-19）**：修复 PDF 导出最后一页未结束导致失败的问题；增强中文字体兼容性与错误提示。
 - **v1.1**：加入日历视图、掌握程度多选、三种 PDF 导出样式和统计折线图。
 - **v1.0**：首个版本，提供基础词汇列表。
@@ -168,14 +169,14 @@ GitHub Actions 会优先使用仓库 Secrets 中的正式签名密钥（`BABYWOR
 
 ## English
 
-**BabyWords** is a lightweight, offline Android app for tracking a child's English and Chinese vocabulary. It combines a calendar, mastery levels, growth charts, and three PDF export styles in an APK of roughly 62 KB.
+**BabyWords** is a lightweight, offline Android app for tracking a child's English and Chinese vocabulary. It combines a calendar, mastery levels, growth charts, and three PDF export styles in an APK of roughly 71 KB.
 
 - Android 5.0+; native Java; no third-party dependencies.
 - No account, no Internet permission, and no Android runtime permissions requested.
 - Track listening, speaking, and reading mastery for each word.
 - Export a growth report, colorful word cards, or a grouped vocabulary list.
 
-**Download:** [BabyWords v1.2 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.2.apk)
+**Download:** [BabyWords v1.3 APK](https://github.com/lgtGitHub/BabyWords/raw/main/dist/BabyWords-v1.3.apk)
 
 **Build:** Use Windows Git Bash with JDK 17, Android Platform 34, and Build Tools 34.0.0. Set `JDK_HOME`, `ANDROID_HOME`, and `BABYWORDS_KEYSTORE_PASS`, then run `bash build.sh`.
 

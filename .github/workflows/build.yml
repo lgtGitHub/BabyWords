@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           SIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner.bat"
-          CERTS=$("$SIGNER" verify --print-certs dist/BabyWords-v1.2.apk)
+          CERTS=$("$SIGNER" verify --print-certs dist/BabyWords-v1.3.apk)
           echo "$CERTS"
           echo "$CERTS" | grep -qi "be83ba34123b27ae7dfe1b35e38521d8ac41fb1025fec481bccd558fc30d3c6f" \
             || { echo "::error::APK 签名证书与正式发布密钥不一致"; exit 1; }
@@ -71,6 +71,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BabyWords-ci-apk
-          path: dist/BabyWords-v1.2.apk
+          path: dist/BabyWords-v1.3.apk
           if-no-files-found: error
           retention-days: 7

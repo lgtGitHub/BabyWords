@@ -65,10 +65,10 @@ if [ ! -f "$KS" ]; then
 fi
 "$JDK/bin/java.exe" -cp "$(cygpath -w "$BT/lib/apksigner.jar")" com.android.apksigner.ApkSignerTool sign \
     --ks "$(cygpath -w "$KS")" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-    --out "$(cygpath -w "$DIST/BabyWords-v1.2.apk")" "$(cygpath -w "$OUT/aligned.apk")"
+    --out "$(cygpath -w "$DIST/BabyWords-v1.3.apk")" "$(cygpath -w "$OUT/aligned.apk")"
 
 "$JDK/bin/java.exe" -cp "$(cygpath -w "$BT/lib/apksigner.jar")" com.android.apksigner.ApkSignerTool verify \
-    --print-certs "$(cygpath -w "$DIST/BabyWords-v1.2.apk")" | head -5
+    --print-certs "$(cygpath -w "$DIST/BabyWords-v1.3.apk")" | head -5
 
 echo ""
-echo "构建完成: $DIST/BabyWords-v1.2.apk"
+echo "构建完成: $DIST/BabyWords-v1.3.apk"
