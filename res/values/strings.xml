@@ -33,9 +33,7 @@
 
     <string name="stats_title">学习统计</string>
     <string name="stat_total">总词汇量</string>
-    <string name="stat_month">本月新增</string>
-    <string name="stat_en">英文单词</string>
-    <string name="stat_zh">中文词汇</string>
+    <string name="stat_last30">近30天新增</string>
     <string name="mastery_title">掌握程度分布</string>
     <string name="date_title">每日新增</string>
     <string name="days_summary">累计学习 %1$d 天</string>

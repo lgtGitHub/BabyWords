@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,14 +20,9 @@ import java.util.List;
 public class StatsActivity extends Activity implements View.OnClickListener {
 
     private Db db;
-    private int filter = Db.LANG_EN;
 
-    private Button btnEn;
-    private Button btnZh;
     private TextView tvTotal;
-    private TextView tvMonth;
-    private TextView tvEnCount;
-    private TextView tvZhCount;
+    private TextView tvLast30;
     private TextView tvListenCount;
     private TextView tvSayCount;
     private TextView tvReadCount;
@@ -46,12 +40,8 @@ public class StatsActivity extends Activity implements View.OnClickListener {
         setContentView(R.layout.activity_stats);
         db = Db.get(this);
 
-        btnEn = (Button) findViewById(R.id.btnFilterEn);
-        btnZh = (Button) findViewById(R.id.btnFilterZh);
         tvTotal = (TextView) findViewById(R.id.tvTotal);
-        tvMonth = (TextView) findViewById(R.id.tvMonth);
-        tvEnCount = (TextView) findViewById(R.id.tvEn);
-        tvZhCount = (TextView) findViewById(R.id.tvZh);
+        tvLast30 = (TextView) findViewById(R.id.tvLast30);
         tvListenCount = (TextView) findViewById(R.id.tvListenCount);
         tvSayCount = (TextView) findViewById(R.id.tvSayCount);
         tvReadCount = (TextView) findViewById(R.id.tvReadCount);
@@ -66,7 +56,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
         tvChartHint = (TextView) findViewById(R.id.tvChartHint);
         chartGrowth = (LineChartView) findViewById(R.id.chartGrowth);
 
-        int[] ids = {R.id.btnFilterEn, R.id.btnFilterZh, R.id.btnNavRecords, R.id.btnExport};
+        int[] ids = {R.id.btnNavRecords, R.id.btnExport};
         for (int id : ids) {
             findViewById(id).setOnClickListener(this);
         }
@@ -77,35 +67,21 @@ public class StatsActivity extends Activity implements View.OnClickListener {
     @Override
     public void onClick(View v) {
         int id = v.getId();
-        if (id == R.id.btnFilterEn) {
-            filter = Db.LANG_EN;
-        } else if (id == R.id.btnFilterZh) {
-            filter = Db.LANG_ZH;
-        } else if (id == R.id.btnNavRecords) {
+        if (id == R.id.btnNavRecords) {
             finish();
-            return;
         } else if (id == R.id.btnExport) {
             pickPdfStyle();
-            return;
         }
-        populate();
     }
 
     private void populate() {
-        btnEn.setBackgroundResource(filter == Db.LANG_EN ? R.drawable.seg_active_primary : R.drawable.seg_transparent);
-        btnEn.setTextColor(filter == Db.LANG_EN ? 0xFFFFFFFF : 0xFF6B7A90);
-        btnZh.setBackgroundResource(filter == Db.LANG_ZH ? R.drawable.seg_active_zh : R.drawable.seg_transparent);
-        btnZh.setTextColor(filter == Db.LANG_ZH ? 0xFFFFFFFF : 0xFF6B7A90);
+        int total = db.countAll();
+        tvTotal.setText(String.valueOf(total));
+        tvLast30.setText(String.valueOf(db.countSince(Dates.shift(Dates.today(), -29))));
 
-        tvTotal.setText(String.valueOf(db.countAll(filter)));
-        tvMonth.setText(String.valueOf(db.countMonth(Dates.monthPrefix(), filter)));
-        tvEnCount.setText(String.valueOf(db.countByLang(Db.LANG_EN)));
-        tvZhCount.setText(String.valueOf(db.countByLang(Db.LANG_ZH)));
-
-        int listen = db.countMastery(Record.BIT_LISTEN, filter);
-        int say = db.countMastery(Record.BIT_SAY, filter);
-        int read = db.countMastery(Record.BIT_READ, filter);
-        int total = db.countAll(filter);
+        int listen = db.countMastery(Record.BIT_LISTEN);
+        int say = db.countMastery(Record.BIT_SAY);
+        int read = db.countMastery(Record.BIT_READ);
         tvListenCount.setText(String.valueOf(listen));
         tvSayCount.setText(String.valueOf(say));
         tvReadCount.setText(String.valueOf(read));
@@ -113,7 +89,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
         setBar(vSayFill, vSaySpace, say, total);
         setBar(vReadFill, vReadSpace, read, total);
 
-        List<String[]> rows = db.dateCounts(filter);
+        List<String[]> rows = db.dateCounts();
         chartGrowth.setData(rows);
         tvChartHint.setText(getString(R.string.chart_hint, total, rows.size()));
         tvDaysSummary.setText(getString(R.string.days_summary, rows.size()));
@@ -162,7 +138,7 @@ public class StatsActivity extends Activity implements View.OnClickListener {
     }
 
     private void pickPdfStyle() {
-        if (db.countAll(Db.LANG_EN) + db.countAll(Db.LANG_ZH) == 0) {
+        if (db.countAll() == 0) {
             Toast.makeText(this, R.string.toast_no_records, Toast.LENGTH_SHORT).show();
             return;
         }

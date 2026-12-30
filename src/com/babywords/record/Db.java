@@ -130,6 +130,19 @@ public class Db extends SQLiteOpenHelper {
         return scalar("SELECT COUNT(*) FROM records WHERE lang=" + lang);
     }
 
+    public int countAll() {
+        return scalar("SELECT COUNT(*) FROM records");
+    }
+
+    /** 统计近 N 天(含 fromDate 当天)新增的词数,日期格式 yyyy-MM-dd */
+    public int countSince(String fromDate) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM records WHERE date >= ?", new String[]{fromDate});
+        int n = c.moveToFirst() ? c.getInt(0) : 0;
+        c.close();
+        return n;
+    }
+
     public int countByLang(int lang) {
         return scalar("SELECT COUNT(*) FROM records WHERE lang=" + lang);
     }
@@ -142,10 +155,26 @@ public class Db extends SQLiteOpenHelper {
         return scalar("SELECT COUNT(*) FROM records WHERE (mastery & " + bit + ") != 0 AND lang=" + lang);
     }
 
+    public int countMastery(int bit) {
+        return scalar("SELECT COUNT(*) FROM records WHERE (mastery & " + bit + ") != 0");
+    }
+
     public List<String[]> dateCounts(int lang) {
         List<String[]> out = new ArrayList<String[]>();
         Cursor c = getReadableDatabase().rawQuery(
                 "SELECT date, COUNT(*) FROM records WHERE lang=" + lang + " GROUP BY date ORDER BY date DESC", null);
+        while (c.moveToNext()) {
+            out.add(new String[]{c.getString(0), String.valueOf(c.getInt(1))});
+        }
+        c.close();
+        return out;
+    }
+
+    /** 不区分语言的按日新增统计,按日期降序 */
+    public List<String[]> dateCounts() {
+        List<String[]> out = new ArrayList<String[]>();
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT date, COUNT(*) FROM records GROUP BY date ORDER BY date DESC", null);
         while (c.moveToNext()) {
             out.add(new String[]{c.getString(0), String.valueOf(c.getInt(1))});
         }
